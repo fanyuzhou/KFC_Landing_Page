@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Trang quản trị VibeKFC. CRUD thực đơn, quản lý trạng thái đơn hàng, mã giảm giá và phân quyền.">
+    <title>VibeKFC - Admin Panel</title>
+    <!-- Link CSS quản trị -->
+    <link rel="stylesheet" href="css/admin.css">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://img.icons8.com/color/48/000000/settings.png">
+</head>
+<body>
+
+    <!-- ==========================================
+       1. HEADER DASHBOARD
+       ========================================== -->
+    <header class="admin-header">
+        <div class="admin-container header-wrapper">
+            <div class="admin-logo">
+                ⚙️ VIBE<span>KFC</span> <small class="admin-badge">PANEL</small>
+            </div>
+            
+            <div class="header-user-info">
+                <span class="user-email-display" id="admin-user-email">admin@demo.com (Admin)</span>
+                <button class="btn btn-secondary btn-sm" id="btn-admin-logout" style="padding: 5px 12px; font-size: 0.75rem;">
+                    Đăng xuất
+                </button>
+                <a href="index.html" class="btn btn-primary btn-sm btn-back-client" style="padding: 5px 12px; font-size: 0.75rem;">
+                    ← Trang chủ
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs-nav-bar">
+        <div class="admin-container tabs-wrapper">
+            <div class="admin-tabs" id="admin-tabs-nav">
+                <button class="tab-btn active" data-tab="tab-products">🍔 Thực Đơn</button>
+                <button class="tab-btn" data-tab="tab-orders">📦 Đơn Hàng</button>
+                <button class="tab-btn" data-tab="tab-coupons" id="nav-tab-coupons" style="display: none;">🏷️ Mã Giảm Giá</button>
+                <button class="tab-btn" data-tab="tab-users" id="nav-tab-users" style="display: none;">👥 Thành Viên</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+       2. MAIN CONTENT (TABS CONTENT)
+       ========================================== -->
+    <main class="admin-main">
+        <div class="admin-container">
+            
+            <!-- TAB 1: QUẢN LÝ THỰC ĐƠN -->
+            <section class="tab-content active" id="tab-products">
+                <div class="main-card">
+                    <div class="card-header-row">
+                        <div>
+                            <h1 class="card-title">Quản Lý Thực Đơn</h1>
+                            <p class="card-desc">Danh sách các món ăn hiển thị trên trang chủ (đồng bộ data/products.csv).</p>
+                        </div>
+                        <button class="btn btn-success" id="btn-add-product">
+                            ➕ Thêm món mới
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Ảnh</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Danh mục</th>
+                                    <th>Giá bán</th>
+                                    <th>Nhãn</th>
+                                    <th>Nổi bật</th>
+                                    <th style="text-align: center;">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table-body">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+                                        <div class="spinner"></div> Đang tải danh sách món ăn...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: QUẢN LÝ ĐƠN HÀNG & TRẠNG THÁI -->
+            <section class="tab-content" id="tab-orders">
+                <div class="main-card">
+                    <div class="card-header-row">
+                        <div>
+                            <h1 class="card-title">Quản Lý Đơn Hàng</h1>
+                            <p class="card-desc">Danh sách đơn hàng đặt từ trang checkout (lưu trong SQLite orders.db).</p>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Khách hàng</th>
+                                    <th>Liên hệ</th>
+                                    <th>Địa chỉ</th>
+                                    <th>Món ăn đặt</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Ngày đặt</th>
+                                    <th style="text-align: center;">Trạng thái đơn hàng</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-table-body">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+                                        <div class="spinner"></div> Đang tải danh sách đơn hàng...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: QUẢN LÝ MÃ GIẢM GIÁ (CHỈ ADMIN) -->
+            <section class="tab-content" id="tab-coupons">
+                <div class="main-card">
+                    <div class="card-header-row">
+                        <div>
+                            <h1 class="card-title">Quản Lý Mã Giảm Giá</h1>
+                            <p class="card-desc">Thiết lập các mã coupon áp dụng giảm giá trên trang checkout (lưu trong SQLite).</p>
+                        </div>
+                        <button class="btn btn-success" id="btn-add-coupon">
+                            ➕ Thêm mã mới
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã giảm giá</th>
+                                    <th>Loại giảm</th>
+                                    <th>Số tiền giảm</th>
+                                    <th>Mô tả chi tiết</th>
+                                    <th>Trạng thái</th>
+                                    <th style="text-align: center;">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coupons-table-body">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+                                        <div class="spinner"></div> Đang tải danh sách mã giảm giá...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: PHÂN QUYỀN THÀNH VIÊN (CHỈ ADMIN) -->
+            <section class="tab-content" id="tab-users">
+                <div class="main-card">
+                    <div class="card-header-row">
+                        <div>
+                            <h1 class="card-title">Phân Quyền Thành Viên</h1>
+                            <p class="card-desc">Quản lý và thay đổi quyền của các tài khoản đăng nhập (lưu trong SQLite).</p>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Email người dùng</th>
+                                    <th>Ngày đăng ký</th>
+                                    <th>Quyền truy cập (Role)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+                                        <div class="spinner"></div> Đang tải danh sách người dùng...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ==========================================
+       3. MODAL SẢN PHẨM (THÊM / SỬA MÓN ĂN)
+       ========================================== -->
+    <div class="modal-overlay" id="product-modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modal-title">Thêm sản phẩm mới</h2>
+                <button class="modal-close" id="btn-close-modal">&times;</button>
+            </div>
+            
+            <form id="product-form" class="modal-form">
+                <input type="hidden" id="prod-id">
+
+                <div class="form-grid">
+                    <div class="form-group span-2">
+                        <label for="prod-name">Tên sản phẩm *</label>
+                        <input type="text" id="prod-name" required placeholder="Ví dụ: Combo Gà Giòn Tiết Kiệm">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prod-category">Danh mục *</label>
+                        <select id="prod-category" required>
+                            <option value="">-- Chọn danh mục --</option>
+                            <option value="combo">Combo</option>
+                            <option value="ga-ran">Gà Rán</option>
+                            <option value="burger">Burger</option>
+                            <option value="side">Món Phụ</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prod-price">Giá bán (VND) *</label>
+                        <input type="number" id="prod-price" required min="0" placeholder="Ví dụ: 89000">
+                    </div>
+
+                    <div class="form-group span-2">
+                        <label for="prod-image">Đường dẫn ảnh (URL) *</label>
+                        <div class="url-input-wrapper">
+                            <input type="url" id="prod-image" required placeholder="https://images.unsplash.com/...">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-preview-img">Xem trước</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group span-2 img-preview-container">
+                        <label>Ảnh hiển thị thực tế</label>
+                        <div class="img-box">
+                            <img id="img-preview" src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=150&h=150&q=80" alt="Xem trước ảnh">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prod-badge">Nhãn sản phẩm (Badge)</label>
+                        <input type="text" id="prod-badge" placeholder="Ví dụ: Best Seller, Mới, Giảm giá">
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <label for="prod-featured" class="checkbox-label">
+                            <input type="checkbox" id="prod-featured">
+                            <span>Sản phẩm nổi bật (Featured)</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group span-2">
+                        <label for="prod-desc">Mô tả chi tiết *</label>
+                        <textarea id="prod-desc" required placeholder="Mô tả món ăn chi tiết..." rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-form">Lưu thông tin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+       4. MODAL MÃ GIẢM GIÁ (THÊM / SỬA COUPON)
+       ========================================== -->
+    <div class="modal-overlay" id="coupon-modal-overlay">
+        <div class="modal-card" style="max-width: 480px;">
+            <div class="modal-header">
+                <h2 id="coupon-modal-title">Thêm mã giảm giá mới</h2>
+                <button class="modal-close" id="btn-close-coupon-modal">&times;</button>
+            </div>
+            
+            <form id="coupon-form" class="modal-form">
+                <div class="form-grid" style="grid-template-columns: 1fr;">
+                    <!-- Mã Code -->
+                    <div class="form-group">
+                        <label for="coup-code">Mã giảm giá *</label>
+                        <input type="text" id="coup-code" required placeholder="Ví dụ: KFCXIN, GIAM20" style="text-transform: uppercase;">
+                    </div>
+
+                    <!-- Số tiền giảm -->
+                    <div class="form-group">
+                        <label for="coup-value">Số tiền giảm (VND) *</label>
+                        <input type="number" id="coup-value" required min="1000" placeholder="Ví dụ: 20000">
+                    </div>
+
+                    <!-- Trạng thái hoạt động (chỉ hiện khi sửa) -->
+                    <div class="form-group checkbox-group" id="coup-active-container" style="display: none;">
+                        <label for="coup-active" class="checkbox-label">
+                            <input type="checkbox" id="coup-active" checked>
+                            <span>Cho phép sử dụng mã này</span>
+                        </label>
+                    </div>
+
+                    <!-- Mô tả -->
+                    <div class="form-group">
+                        <label for="coup-desc">Mô tả chi tiết</label>
+                        <input type="text" id="coup-desc" placeholder="Ví dụ: Giảm 20.000đ cho mọi đơn hàng">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-coupon-modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-coupon-form">Lưu thông tin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script quản trị chính -->
+    <script src="js/admin.js"></script>
+</body>
+</html>

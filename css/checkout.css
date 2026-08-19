@@ -1,0 +1,387 @@
+/*
+ * KFC Fried Chicken Landing Page - Checkout Stylesheet
+ * Developer: Antigravity / Vibe Coding
+ */
+
+/* Grid Layout */
+.checkout-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+@media (min-width: 768px) {
+    .checkout-grid {
+        grid-template-columns: 1.2fr 0.8fr;
+    }
+}
+
+/* Checkout Card Component */
+.checkout-card {
+    background-color: var(--secondary-color);
+    border-radius: var(--border-radius-md, 12px);
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border-color);
+    padding: 30px;
+}
+
+.card-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    color: var(--text-color);
+    border-left: 4px solid var(--primary-color);
+    padding-left: 10px;
+}
+
+/* Form Styles */
+.checkout-form-main {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Payment Methods List */
+.payment-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.payment-method-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 15px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm, 6px);
+    cursor: pointer;
+    transition: all var(--transition-speed);
+    background-color: var(--bg-light);
+}
+
+.payment-method-option:hover {
+    background-color: #f1f3f4;
+}
+
+.payment-method-option input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    cursor: pointer;
+    accent-color: var(--primary-color);
+}
+
+.payment-method-option.active {
+    border-color: var(--primary-color);
+    background-color: #fef3f4;
+}
+
+.method-icon {
+    font-size: 1.8rem;
+    line-height: 1;
+}
+
+.method-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.method-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.method-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+/* QR Code Container */
+.qr-container {
+    margin-top: 20px;
+    padding: 20px;
+    border: 2px dashed var(--border-color);
+    border-radius: var(--border-radius-sm, 6px);
+    background-color: var(--bg-light);
+    text-align: center;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.qr-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text-color);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+
+.qr-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 15px;
+}
+
+.qr-box {
+    display: inline-flex;
+    padding: 10px;
+    background-color: white;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm, 6px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    margin-bottom: 15px;
+}
+
+.qr-box img {
+    width: 160px;
+    height: 160px;
+}
+
+.qr-info-box {
+    background-color: white;
+    padding: 12px 15px;
+    border-radius: var(--border-radius-sm, 6px);
+    border: 1px solid var(--border-color);
+    text-align: left;
+    font-size: 0.85rem;
+    display: inline-block;
+    min-width: 250px;
+}
+
+.qr-info-box p {
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+.qr-info-box p:last-child {
+    margin-bottom: 0;
+}
+
+/* Summary items card */
+.summary-card {
+    position: sticky;
+    top: 100px;
+}
+
+.summary-items {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 25px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.summary-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.summary-item-img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: var(--border-radius-sm, 6px);
+    background-color: var(--bg-light);
+    border: 1px solid var(--border-color);
+}
+
+.summary-item-info {
+    flex-grow: 1;
+}
+
+.summary-item-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: 2px;
+}
+
+.summary-item-qty {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.summary-item-total {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+/* Coupon section */
+.coupon-section {
+    border-top: 1px solid var(--border-color);
+    padding: 20px 0;
+    margin-bottom: 10px;
+}
+
+.coupon-section label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.coupon-input-group {
+    display: flex;
+    gap: 10px;
+}
+
+.coupon-input-group input {
+    flex-grow: 1;
+    text-transform: uppercase;
+}
+
+.coupon-msg {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.coupon-msg.success {
+    color: var(--success-color, #2e7d32);
+}
+
+.coupon-msg.error {
+    color: var(--primary-color);
+}
+
+/* Summary Bill calculations */
+.summary-bill {
+    border-top: 1px solid var(--border-color);
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.bill-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.discount-row {
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+.bill-total-row {
+    border-top: 1px solid var(--border-color);
+    padding-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.total-price-val {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--primary-color);
+}
+
+/* Success Modal Overlay */
+.success-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-speed), visibility var(--transition-speed);
+    padding: 20px;
+}
+
+.success-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.success-card {
+    background-color: white;
+    width: 100%;
+    max-width: 450px;
+    border-radius: var(--border-radius-md, 12px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    padding: 35px;
+    text-align: center;
+    transform: scale(0.9);
+    transition: transform var(--transition-speed) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.success-overlay.active .success-card {
+    transform: scale(1);
+}
+
+.success-icon {
+    font-size: 4rem;
+    line-height: 1;
+    margin-bottom: 15px;
+}
+
+.success-title {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #2e7d32;
+    margin-bottom: 10px;
+}
+
+.success-msg {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.success-details {
+    background-color: var(--bg-light);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm, 6px);
+    padding: 15px 20px;
+    margin-bottom: 30px;
+    text-align: left;
+    font-size: 0.85rem;
+}
+
+.details-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.details-row:last-child {
+    margin-bottom: 0;
+    border-top: 1px solid var(--border-color);
+    padding-top: 8px;
+    margin-top: 8px;
+}
+
+.detail-label {
+    color: var(--text-muted);
+}
+
+.detail-val {
+    font-weight: 700;
+    color: var(--text-color);
+}

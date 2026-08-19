@@ -1,0 +1,678 @@
+/*
+ * KFC Fried Chicken Landing Page - Admin Stylesheet
+ * Developer: Antigravity / Vibe Coding
+ */
+
+/* ==========================================
+   1. RESET & VARIABLES
+   ========================================== */
+:root {
+    --primary-color: #c41230;       /* Đỏ KFC */
+    --primary-dark: #900a20;
+    --success-color: #2e7d32;       /* Xanh lá cho Thêm mới, Đã gửi */
+    --success-hover: #1b5e20;
+    --info-color: #1565c0;          /* Xanh dương cho Sửa, Đang gửi */
+    --info-hover: #0d47a1;
+    --danger-color: #c62828;        /* Đỏ tươi cho Xóa, Đã bị hủy */
+    --danger-hover: #b71c1c;
+    --text-color: #202124;
+    --text-muted: #5f6368;
+    --bg-light: #f8f9fa;
+    --bg-card: #ffffff;
+    --border-color: #dadce0;
+    --border-radius-sm: 6px;
+    --border-radius-md: 12px;
+    --border-radius-lg: 20px;
+    --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --modal-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    --font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    --transition-speed: 0.25s;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-family);
+    color: var(--text-color);
+    background-color: #f1f3f4; /* Nền xám nhạt */
+    line-height: 1.6;
+}
+
+.admin-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* ==========================================
+   2. BUTTONS
+   ========================================== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    text-align: center;
+    border: 2px solid transparent;
+    padding: 10px 24px;
+    font-size: 0.9rem;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all var(--transition-speed);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    outline: none;
+    gap: 8px;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+    box-shadow: 0 4px 10px rgba(196, 18, 48, 0.3);
+}
+
+.btn-secondary {
+    background-color: white;
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+.btn-secondary:hover {
+    background-color: #f8f9fa;
+    border-color: #bdc1c6;
+}
+
+.btn-success {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: var(--success-hover);
+    box-shadow: 0 4px 10px rgba(46, 125, 50, 0.3);
+}
+
+.btn-danger {
+    background-color: var(--danger-color);
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: var(--danger-hover);
+    box-shadow: 0 4px 10px rgba(198, 40, 40, 0.3);
+}
+
+.btn-sm {
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    border-radius: 20px;
+}
+
+.btn-icon-only {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0.95rem;
+}
+
+/* ==========================================
+   3. ADMIN HEADER & TABS BAR
+   ========================================== */
+.admin-header {
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+}
+
+.admin-logo {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-logo span {
+    color: var(--text-color);
+}
+
+.admin-badge {
+    background-color: var(--text-color);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 5px;
+    letter-spacing: 0.5px;
+}
+
+.header-user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-email-display {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-color);
+    background-color: var(--bg-light);
+    padding: 6px 15px;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+}
+
+/* Tabs Navigation Bar */
+.tabs-nav-bar {
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 70px;
+    z-index: 99;
+}
+
+.tabs-wrapper {
+    display: flex;
+    align-items: center;
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 10px;
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 15px 25px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all var(--transition-speed);
+    text-transform: uppercase;
+}
+
+.tab-btn:hover {
+    color: var(--text-color);
+    background-color: rgba(0,0,0,0.02);
+}
+
+.tab-btn.active {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+}
+
+/* Tab contents switcher */
+.tab-content {
+    display: none;
+    animation: tabFadeIn 0.3s ease;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes tabFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================
+   4. MAIN DASHBOARD CARD
+   ========================================== */
+.admin-main {
+    padding: 30px 0;
+}
+
+.main-card {
+    background-color: var(--bg-card);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.card-header-row {
+    padding: 25px 30px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.card-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-color);
+}
+
+.card-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* ==========================================
+   5. PRODUCTS DATATABLE
+   ========================================== */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.95rem;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 15px 25px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+.admin-table th {
+    background-color: var(--bg-light);
+    font-weight: 700;
+    color: var(--text-color);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+.admin-table tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.01);
+}
+
+/* Các trường đặc biệt trong Table */
+.cell-img {
+    width: 45px;
+    height: 45px;
+    object-fit: cover;
+    border-radius: var(--border-radius-sm);
+    background-color: var(--bg-light);
+    border: 1px solid var(--border-color);
+}
+
+.cell-price {
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.badge-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 20px;
+    text-transform: uppercase;
+}
+
+.badge-tag-category {
+    background-color: #e8f0fe;
+    color: #1a73e8;
+}
+
+.badge-tag-custom {
+    background-color: #fce8e6;
+    color: var(--primary-color);
+}
+
+.badge-tag-featured {
+    background-color: #fef7e0;
+    color: #b06000;
+}
+
+/* Trạng thái trong bảng */
+.status-select {
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    outline: none;
+    cursor: pointer;
+    transition: all var(--transition-speed);
+}
+
+.status-select.pending {
+    background-color: #f1f3f4;
+    color: var(--text-color);
+}
+
+.status-select.shipping {
+    background-color: #e8f0fe;
+    color: var(--info-color);
+    border-color: #d2e3fc;
+}
+
+.status-select.delivered {
+    background-color: #e6f4ea;
+    color: var(--success-color);
+    border-color: #ceead6;
+}
+
+.status-select.cancelled {
+    background-color: #fce8e6;
+    color: var(--danger-color);
+    border-color: #fad2cf;
+}
+
+.status-select:focus {
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.1);
+}
+
+.order-items-list {
+    list-style: none;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.order-items-list li {
+    margin-bottom: 4px;
+    border-bottom: 1px dashed var(--border-color);
+    padding-bottom: 2px;
+}
+
+.order-items-list li:last-child {
+    border-bottom: none;
+}
+
+/* Cột hành động */
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-edit {
+    background-color: #e8f0fe;
+    color: var(--info-color);
+}
+
+.btn-edit:hover {
+    background-color: var(--info-color);
+    color: white;
+}
+
+.btn-delete {
+    background-color: #fce8e6;
+    color: var(--danger-color);
+}
+
+.btn-delete:hover {
+    background-color: var(--danger-color);
+    color: white;
+}
+
+/* Spinner Loading */
+.spinner {
+    width: 25px;
+    height: 25px;
+    border: 3px solid rgba(196, 18, 48, 0.1);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 10px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ==========================================
+   6. MODAL FORM STYLING
+   ========================================== */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-speed), visibility var(--transition-speed);
+    padding: 20px;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-card {
+    background-color: var(--bg-card);
+    width: 100%;
+    max-width: 650px;
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--modal-shadow);
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+    transform: scale(0.9);
+    transition: transform var(--transition-speed) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-overlay.active .modal-card {
+    transform: scale(1);
+}
+
+.modal-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text-color);
+}
+
+.modal-close {
+    background: transparent;
+    border: none;
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    line-height: 1;
+    transition: color var(--transition-speed);
+}
+
+.modal-close:hover {
+    color: var(--primary-color);
+}
+
+.modal-form {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.form-grid {
+    padding: 25px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+@media (min-width: 520px) {
+    .form-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .span-2 {
+        grid-column: span 2;
+    }
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.form-group input[type="text"],
+.form-group input[type="number"],
+.form-group input[type="url"],
+.form-group select,
+.form-group textarea {
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    outline: none;
+    background-color: var(--bg-light);
+    transition: border-color var(--transition-speed), box-shadow var(--transition-speed), background-color var(--transition-speed);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--primary-color);
+    background-color: white;
+    box-shadow: 0 0 0 3px rgba(196, 18, 48, 0.1);
+}
+
+.url-input-wrapper {
+    display: flex;
+    gap: 10px;
+}
+
+.url-input-wrapper input {
+    flex-grow: 1;
+}
+
+.img-preview-container .img-box {
+    width: 100px;
+    height: 100px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    overflow: hidden;
+    background-color: var(--bg-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.img-preview-container .img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.checkbox-group {
+    justify-content: center;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    user-select: none;
+}
+
+.checkbox-label input {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--primary-color);
+}
+
+.modal-footer {
+    padding: 20px 25px;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-light);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-bottom-left-radius: var(--border-radius-md);
+    border-bottom-right-radius: var(--border-radius-md);
+}
+
+/* ==========================================
+   7. TOAST NOTIFICATION
+   ========================================== */
+.toast-container {
+    position: fixed;
+    bottom: -80px;
+    right: 20px;
+    background-color: #202124;
+    color: white;
+    padding: 15px 25px;
+    border-radius: var(--border-radius-md);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    z-index: 2000;
+    transition: bottom 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    border-left: 5px solid var(--success-color);
+    max-width: 350px;
+}
+
+.toast-container.show {
+    bottom: 20px;
+}
+
+.toast-container.error {
+    border-left-color: var(--danger-color);
+}
+
+.toast-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.toast-icon {
+    font-size: 1.3rem;
+}
+
+.toast-text {
+    font-size: 0.9rem;
+    font-weight: 500;
+}

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="KFC Landing Page - Giòn rụm từng miếng. Ngon mê từng khoảnh khắc. Demo project học tập Vibe Coding.">
+    <title>KFC Fried Chicken - Giòn Rụm Từng Miếng</title>
+    <!-- Link stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Favicon (Demo) -->
+    <link rel="icon" type="image/png" href="https://img.icons8.com/color/48/000000/fried-chicken.png">
+</head>
+<body>
+
+    <!-- ==========================================
+       1. HEADER / NAVBAR
+       ========================================== -->
+    <header class="header">
+        <div class="container navbar">
+            <a href="#" class="logo">
+                VIBE<span class="logo-accent">KFC</span>
+            </a>
+            
+            <div class="navbar-actions">
+                <div class="user-menu-container" id="user-menu-container" style="display: flex; align-items: center; gap: 10px;">
+                    <button class="btn btn-secondary btn-sm" id="btn-login-trigger" style="padding: 6px 15px; font-size: 0.8rem;">Đăng nhập</button>
+                    <span class="user-info-text" id="user-info-text" style="display: none; font-size: 0.85rem; font-weight: 700; color: var(--text-color);"></span>
+                    <a href="admin.html" class="btn btn-accent btn-sm" id="btn-admin-link" style="display: none; padding: 6px 12px; font-size: 0.75rem;">Admin</a>
+                    <button class="btn btn-secondary btn-sm" id="btn-logout" style="display: none; padding: 6px 12px; font-size: 0.75rem;">Đăng xuất</button>
+                </div>
+
+                <button class="cart-btn" id="cart-btn" aria-label="Mở giỏ hàng">
+                    <span class="cart-icon">🛒</span>
+                    <span class="cart-badge" id="cart-badge">0</span>
+                </button>
+                
+                <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+
+            <nav class="nav-menu">
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="#home">Trang chủ</a></li>
+                    <li><a href="#usp">Ưu điểm</a></li>
+                    <li><a href="#menu">Thực đơn</a></li>
+                    <li><a href="#promo">Ưu đãi</a></li>
+                    <li><a href="#reviews">Đánh giá</a></li>
+                    <li><a href="#contact">Liên hệ</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==========================================
+       2. HERO SECTION
+       ========================================== -->
+    <section class="hero" id="home">
+        <div class="container hero-grid">
+            <div class="hero-content">
+                <span class="hero-eyebrow">Gà Rán Nóng Giòn</span>
+                <h1 class="hero-title">Giòn rụm từng miếng.<br><span>Ngon mê từng khoảnh khắc.</span></h1>
+                <p class="hero-desc">Thưởng thức những phần gà nóng giòn cùng combo hấp dẫn cho bữa ăn nhanh, vui và đầy hứng khởi.</p>
+                <div class="hero-actions">
+                    <a href="#menu" class="btn btn-primary btn-cta-main">Đặt món ngay</a>
+                    <a href="#menu" class="btn btn-secondary">Xem thực đơn</a>
+                </div>
+            </div>
+            <div class="hero-image-container">
+                <div class="hero-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?auto=format&fit=crop&w=600&q=80" alt="Mẹt gà rán giòn rụm nóng hổi" class="hero-img">
+                    <div class="hero-badge">NÓNG GIÒN 🔥</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+       3. USP SECTION (LỢI ĐIỂM BÁN HÀNG)
+       ========================================== -->
+    <section class="section section-bg" id="usp">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Tại sao chọn VibeKFC?</h2>
+                <p class="section-desc">Chúng tôi mang lại trải nghiệm ẩm thực chất lượng, tiện lợi và ngon miệng nhất cho bạn.</p>
+            </div>
+            
+            <div class="usp-grid">
+                <!-- USP Card 1 -->
+                <div class="usp-card">
+                    <div class="usp-icon">🍗</div>
+                    <h3 class="usp-title">01 — Nóng giòn</h3>
+                    <p class="usp-desc">Gà được phục vụ nóng hổi trực tiếp từ bếp với lớp vỏ giòn tan hấp dẫn đặc trưng.</p>
+                </div>
+                
+                <!-- USP Card 2 -->
+                <div class="usp-card">
+                    <div class="usp-icon">🍱</div>
+                    <h3 class="usp-title">02 — Combo đa dạng</h3>
+                    <p class="usp-desc">Nhiều lựa chọn phong phú cho một người, cặp đôi, nhóm bạn và gia đình sum vầy.</p>
+                </div>
+                
+                <!-- USP Card 3 -->
+                <div class="usp-card">
+                    <div class="usp-icon">🎉</div>
+                    <h3 class="usp-title">03 — Ăn vui, chia sẻ dễ</h3>
+                    <p class="usp-desc">Những combo tiện lợi cho những buổi tụ tập, tiệc tùng và bữa ăn nhanh giàu năng lượng.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+       4. MENU / PRODUCTS SECTION
+       ========================================== -->
+    <section class="section" id="menu">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Chọn món bạn yêu thích</h2>
+                <p class="section-desc">Khám phá các món gà, burger, khoai và combo được trình bày trực quan và chế biến ngon miệng.</p>
+            </div>
+
+            <!-- Bộ lọc danh mục -->
+            <div class="filter-container">
+                <button class="filter-btn active" data-filter="all">Tất cả</button>
+                <button class="filter-btn" data-filter="combo">Combo</button>
+                <button class="filter-btn" data-filter="ga-ran">Gà Rán</button>
+                <button class="filter-btn" data-filter="burger">Burger</button>
+                <button class="filter-btn" data-filter="side">Món Phụ</button>
+            </div>
+
+            <!-- Trạng thái Loading ban đầu -->
+            <div id="product-loading" class="product-loading">
+                <div class="spinner"></div>
+                <p>Đang tải thực đơn thơm ngon...</p>
+            </div>
+
+            <!-- Grid hiển thị sản phẩm được render từ CSV -->
+            <div id="product-grid" class="product-grid">
+                <!-- Sản phẩm sẽ được chèn động bằng Javascript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+       5. PROMOTION SECTION
+       ========================================== -->
+    <section class="section promo" id="promo">
+        <div class="container promo-container">
+            <div class="promo-content">
+                <h2 class="promo-title">Ưu đãi hôm nay, ngon hơn mỗi ngày</h2>
+                <p class="promo-desc">Khám phá các combo và chương trình ưu đãi hấp dẫn dành riêng cho tuần này. Đừng bỏ lỡ hương vị tuyệt vời với mức giá cực kỳ tiết kiệm!</p>
+                
+                <div class="coupon-box">
+                    <span class="coupon-label">Mã Ưu Đãi:</span>
+                    <span class="coupon-code">KFCFREE</span>
+                </div>
+                
+                <div>
+                    <a href="#menu" class="btn btn-accent btn-cta-main">Xem ưu đãi ngay</a>
+                </div>
+            </div>
+            <div class="promo-img-wrapper">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3920.1162040844742!2d106.60657620939885!3d10.725519760088993!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752debafc65b5d%3A0xd756e1607cba5674!2zMzg2IEjhu5MgSOG7jWMgTMOjbSwgQW4gTOG6oWMsIEjhu5MgQ2jDrSBNaW5oLCBWaeG7h3QgTmFt!5e0!3m2!1svi!2s!4v1787105546794!5m2!1svi!2s" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+       6. SOCIAL PROOF / REVIEWS SECTION
+       ========================================== -->
+    <section class="section section-bg" id="reviews">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Bữa ăn ngon hơn khi chia sẻ</h2>
+                <p class="section-desc">Hãy nghe khách hàng của chúng tôi nói về trải nghiệm thưởng thức gà rán.</p>
+            </div>
+
+            <div class="reviews-grid">
+                <!-- Review Card 1 -->
+                <div class="review-card">
+                    <span class="demo-label">Đánh giá Demo</span>
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">"Gà rán ở đây siêu giòn rụm bên ngoài nhưng thịt bên trong vẫn mềm, mọng nước chứ không bị khô. Giao hàng cực nhanh, hộp giấy bảo vệ môi trường rất đẹp."</p>
+                    <div class="review-user">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&h=100&q=80" alt="Avatar Minh Thư" class="review-avatar">
+                        <div>
+                            <h4 class="review-name">Nguyễn Minh Thư</h4>
+                            <span class="review-role">Khách hàng thân thiết</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Card 2 -->
+                <div class="review-card">
+                    <span class="demo-label">Đánh giá Demo</span>
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">"Nhóm mình 4 người gọi combo Gà Giòn Vui Vẻ siêu hời. Tính ra mỗi người chỉ khoảng 50k mà no căng bụng. Khoai tây chiên sợi to ngon, gà thì giòn nóng hổi."</p>
+                    <div class="review-user">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100&q=80" alt="Avatar Hoàng Long" class="review-avatar">
+                        <div>
+                            <h4 class="review-name">Trần Hoàng Long</h4>
+                            <span class="review-role">Thành viên văn phòng</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Card 3 -->
+                <div class="review-card">
+                    <span class="demo-label">Đánh giá Demo</span>
+                    <div class="review-stars">★★★★☆</div>
+                    <p class="review-text">"Burger Gà Zinger đỉnh thực sự. Phi lê gà chiên giòn to hơn cả vỏ bánh, sốt béo ngậy ăn kèm xà lách tươi ngon lắm. Lần sau sẽ thử thêm gà popcorn lắc phô mai."</p>
+                    <div class="review-user">
+                        <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=100&h=100&q=80" alt="Avatar Thu Hà" class="review-avatar">
+                        <div>
+                            <h4 class="review-name">Phạm Thu Hà</h4>
+                            <span class="review-role">Sinh viên đại học</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+       7. FINAL CTA
+       ========================================== -->
+    <section class="final-cta">
+        <div class="container">
+            <h2 class="final-cta-title">Đói rồi? Đặt món thôi!</h2>
+            <p class="final-cta-desc">Chọn món yêu thích của bạn ngay hôm nay để nhận thêm nhiều ưu đãi và tận hưởng bữa ăn thật vui cùng bạn bè.</p>
+            <a href="#menu" class="btn btn-accent btn-cta-main">Đặt món ngay</a>
+        </div>
+    </section>
+
+    <!-- ==========================================
+       8. FOOTER & CONTACT
+       ========================================== -->
+    <footer class="footer" id="contact">
+        <div class="container footer-grid">
+            <div class="footer-info">
+                <a href="#" class="logo">
+                    VIBE<span class="logo-accent">KFC</span>
+                </a>
+                <p class="footer-desc">Dự án Landing Page quảng cáo gà rán học tập được xây dựng bằng Vibe Coding và Antigravity. Không sử dụng cho mục đích thương mại thật.</p>
+                <p>📍 Địa chỉ: 386 Hồ Học Lãm, Phường An Lạc, TP. Hồ Chí Minh</p>
+                <p>📞 Điện thoại: 0888612835</p>
+            </div>
+            
+            <div>
+                <h4 class="footer-title">Liên kết nhanh</h4>
+                <ul class="footer-links">
+                    <li><a href="#home">Trang chủ</a></li>
+                    <li><a href="#usp">Ưu điểm</a></li>
+                    <li><a href="#menu">Thực đơn</a></li>
+                    <li><a href="#promo">Ưu đãi</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="footer-title">Chính sách</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Điều khoản sử dụng</a></li>
+                    <li><a href="#">Chính sách bảo mật</a></li>
+                    <li><a href="#">Thông tin giao hàng</a></li>
+                    <li><a href="#">Trợ giúp & Phản hồi</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="container footer-disclaimer">
+            <p>&copy; 2026 VibeKFC Project. Bản quyền thuộc về tác giả học tập Vibe Coding.</p>
+            <p style="margin-top: 10px; font-style: italic;">Lưu ý quan trọng: Đây là dự án học tập giả lập, không phải website chính thức của thương hiệu KFC.</p>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+       9. CART DRAWER & OVERLAY
+       ========================================== -->
+    <div class="cart-overlay" id="cart-overlay"></div>
+    <div class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+        <div class="cart-header">
+            <h2 id="cart-title">Giỏ hàng của bạn</h2>
+            <button class="cart-close" id="cart-close" aria-label="Đóng giỏ hàng">&times;</button>
+        </div>
+        
+        <div class="cart-body" id="cart-body">
+            <!-- Danh sách sản phẩm trong giỏ hàng -->
+            <div class="cart-items-container" id="cart-items-container">
+                <!-- Sẽ được render động từ app.js -->
+            </div>
+            
+            <!-- Giỏ hàng trống -->
+            <div class="cart-empty-message" id="cart-empty-message">
+                <div class="cart-empty-icon">🛒</div>
+                <p>Giỏ hàng của bạn đang trống.</p>
+                <a href="#menu" class="btn btn-primary btn-sm" id="btn-cart-continue">Khám phá món ngon</a>
+            </div>
+
+            <!-- Form thanh toán demo -->
+            <div class="checkout-section" id="checkout-section" style="display: none;">
+                <h3 class="checkout-title">Thông tin giao hàng</h3>
+                <form id="checkout-form" class="checkout-form">
+                    <div class="form-group">
+                        <label for="fullname">Họ và tên *</label>
+                        <input type="text" id="fullname" required placeholder="Nhập họ tên của bạn">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Số điện thoại *</label>
+                        <input type="tel" id="phone" required placeholder="Nhập số điện thoại" pattern="[0-9]{9,11}">
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Địa chỉ giao hàng *</label>
+                        <textarea id="address" required placeholder="Địa chỉ chi tiết (số nhà, đường...)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-method">Phương thức thanh toán (Demo)</label>
+                        <select id="payment-method">
+                            <option value="cod">Thanh toán khi nhận hàng (COD)</option>
+                            <option value="momo">Ví MoMo (Demo)</option>
+                            <option value="vnpay">VNPAY (Demo)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Xác nhận đặt hàng</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="cart-footer" id="cart-footer">
+            <div class="cart-total-row">
+                <span class="total-label">Tổng tiền:</span>
+                <span class="total-price" id="cart-total-price">0đ</span>
+            </div>
+            <div class="cart-footer-actions">
+                <button class="btn btn-primary btn-block" id="btn-checkout-toggle">Tiến hành đặt hàng</button>
+                <button class="btn btn-secondary btn-block" id="btn-checkout-back" style="display: none;">Quay lại giỏ hàng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+       10. MODAL ĐĂNG NHẬP (DEMO)
+       ========================================== -->
+    <div class="login-overlay" id="login-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(0, 0, 0, 0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px;">
+        <div class="login-card" style="background-color: white; width: 100%; max-width: 400px; border-radius: 12px; box-shadow: 0 15px 40px rgba(0,0,0,0.2); padding: 30px; position: relative;">
+            <div class="login-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--text-color);">Đăng nhập tài khoản</h2>
+                <button class="login-close" id="btn-close-login" style="background: transparent; border: none; font-size: 1.8rem; cursor: pointer; color: var(--text-muted); line-height: 1;">&times;</button>
+            </div>
+            <form id="login-form" class="login-form" style="display: flex; flex-direction: column; gap: 15px;">
+                <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
+                    <label for="login-email" style="font-size: 0.85rem; font-weight: 700;">Email đăng nhập *</label>
+                    <input type="email" id="login-email" required placeholder="Ví dụ: user1@demo.com, staff1@demo.com" style="padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 6px; outline: none; background-color: var(--bg-light); font-size: 0.9rem;">
+                </div>
+                <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
+                    <label for="login-password" style="font-size: 0.85rem; font-weight: 700;">Mật khẩu *</label>
+                    <input type="password" id="login-password" required placeholder="Mật khẩu đăng nhập" style="padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 6px; outline: none; background-color: var(--bg-light); font-size: 0.9rem;">
+                </div>
+                <div class="login-help-text" style="font-size: 0.75rem; color: var(--text-muted); background-color: var(--bg-light); padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-color); line-height: 1.5;">
+                    <p style="font-weight: 700; margin-bottom: 5px; color: var(--text-color);">💡 Danh sách tài khoản mẫu:</p>
+                    <p>• Admin: <code>admin@demo.com</code> / <code>admin123</code></p>
+                    <p>• Staff: <code>staff1@demo.com</code> / <code>staff123</code></p>
+                    <p>• User: <code>user1@demo.com</code> / <code>user123</code></p>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" style="width: 100%; margin-top: 5px;">Đăng nhập</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script điều khiển chính -->
+    <script src="js/app.js"></script>
+</body>
+</html>

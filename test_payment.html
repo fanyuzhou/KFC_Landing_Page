@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeKFC - Frontend Payment Unit Tests</title>
+    <style>
+        :root {
+            --primary-color: #c41230;
+            --success-color: #2e7d32;
+            --danger-color: #c62828;
+            --text-color: #202124;
+            --bg-light: #f8f9fa;
+            --border-color: #dadce0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: var(--text-color);
+            background-color: var(--bg-light);
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            font-weight: 900;
+        }
+
+        .summary-card {
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .summary-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .stat-row {
+            display: flex;
+            gap: 20px;
+            font-weight: 600;
+        }
+
+        .stat-pass { color: var(--success-color); }
+        .stat-fail { color: var(--danger-color); }
+
+        .test-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .test-item {
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-left: 5px solid #70757a;
+            border-radius: 6px;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: transform 0.2s;
+        }
+
+        .test-item:hover {
+            transform: translateX(4px);
+        }
+
+        .test-item.pass {
+            border-left-color: var(--success-color);
+        }
+
+        .test-item.fail {
+            border-left-color: var(--danger-color);
+            background-color: #fdf2f2;
+        }
+
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .test-status {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 800;
+        }
+
+        .test-item.pass .test-status {
+            background-color: #e6f4ea;
+            color: var(--success-color);
+        }
+
+        .test-item.fail .test-status {
+            background-color: #fce8e6;
+            color: var(--danger-color);
+        }
+
+        .test-message {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .test-item.fail .test-message {
+            color: #b71c1c;
+            font-family: monospace;
+            background-color: #f5c2c2;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+        }
+
+        .btn-back {
+            display: inline-block;
+            margin-top: 30px;
+            background-color: var(--text-color);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            transition: opacity 0.2s;
+        }
+
+        .btn-back:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🧪 Frontend Payment Unit Tests</h1>
+
+    <!-- Báo cáo tóm tắt -->
+    <div class="summary-card">
+        <div class="summary-title" id="test-summary-title">Đang chạy kiểm thử...</div>
+        <div class="stat-row">
+            <div>Tổng số: <span id="total-count">0</span></div>
+            <div class="stat-pass">Đạt: <span id="pass-count">0</span></div>
+            <div class="stat-fail">Thất bại: <span id="fail-count">0</span></div>
+        </div>
+    </div>
+
+    <!-- Danh sách các ca test -->
+    <div class="test-list" id="test-list-container">
+        <!-- Render tự động từ file JS -->
+    </div>
+
+    <a href="checkout.html" class="btn-back">← Quay lại trang Checkout</a>
+
+    <!-- Script chạy các test case -->
+    <script src="js/test_payment.js"></script>
+</body>
+</html>

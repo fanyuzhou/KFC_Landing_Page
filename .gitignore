@@ -1,0 +1,13 @@
+# SQLite database files
+orders.db
+orders_test.db
+
+# Python bytecode and caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Operating system files
+.DS_Store
+Thumbs.db

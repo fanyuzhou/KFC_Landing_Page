@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Trang thanh toán đơn hàng KFC Landing Page. Hỗ trợ nhiều phương thức thanh toán và mã giảm giá.">
+    <title>Thanh Toán Đơn Hàng - VibeKFC</title>
+    <!-- Link CSS gốc và CSS Checkout -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/checkout.css">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://img.icons8.com/color/48/000000/pos-terminal.png">
+</head>
+<body>
+
+    <!-- ==========================================
+       1. HEADER TỐI GIẢN
+       ========================================== -->
+    <header class="checkout-header">
+        <div class="container navbar">
+            <a href="index.html" class="logo">
+                VIBE<span class="logo-accent">KFC</span>
+            </a>
+            <a href="index.html" class="btn btn-secondary btn-sm">
+                ← Tiếp tục mua sắm
+            </a>
+        </div>
+    </header>
+
+    <!-- ==========================================
+       2. CHECKOUT CONTENT AREA
+       ========================================== -->
+    <main class="checkout-main section">
+        <div class="container">
+            <div class="checkout-grid" id="checkout-grid-container">
+                
+                <!-- CỘT 1: THÔNG TIN GIAO HÀNG & THANH TOÁN -->
+                <div class="checkout-col-left">
+                    <div class="checkout-card">
+                        <h2 class="card-title">1. Thông tin giao hàng</h2>
+                        <form id="checkout-form-main" class="checkout-form-main">
+                            <div class="form-group">
+                                <label for="fullname">Họ và tên khách hàng *</label>
+                                <input type="text" id="fullname" required placeholder="Nhập đầy đủ họ và tên của bạn">
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Số điện thoại nhận hàng *</label>
+                                <input type="tel" id="phone" required placeholder="Ví dụ: 0987654321" pattern="[0-9]{9,11}">
+                            </div>
+                            <div class="form-group">
+                                <label for="address">Địa chỉ chi tiết nhận hàng *</label>
+                                <textarea id="address" required placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." rows="3"></textarea>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="checkout-card" style="margin-top: 30px;">
+                        <h2 class="card-title">2. Phương thức thanh toán</h2>
+                        <div class="payment-methods">
+                            <!-- Option 1: COD -->
+                            <label class="payment-method-option active">
+                                <input type="radio" name="payment-method" value="COD" checked>
+                                <span class="method-icon">💵</span>
+                                <span class="method-details">
+                                    <strong class="method-name">Thanh toán khi nhận hàng (COD)</strong>
+                                    <span class="method-desc">Thanh toán bằng tiền mặt khi shipper giao hàng tới nơi.</span>
+                                </span>
+                            </label>
+
+                            <!-- Option 2: MoMo -->
+                            <label class="payment-method-option">
+                                <input type="radio" name="payment-method" value="Momo">
+                                <span class="method-icon">📱</span>
+                                <span class="method-details">
+                                    <strong class="method-name">Ví điện tử MoMo (Chuyển khoản Demo)</strong>
+                                    <span class="method-desc">Quét mã QR để thực hiện thanh toán giả lập.</span>
+                                </span>
+                            </label>
+
+                            <!-- Option 3: Bank -->
+                            <label class="payment-method-option">
+                                <input type="radio" name="payment-method" value="Chuyển khoản Ngân hàng">
+                                <span class="method-icon">🏦</span>
+                                <span class="method-details">
+                                    <strong class="method-name">Chuyển khoản ngân hàng (Qua mã QR)</strong>
+                                    <span class="method-desc">Hệ thống sẽ tạo mã QR ngân hàng động chứa số tiền của bạn.</span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <!-- Khung hiển thị QR Code động -->
+                        <div class="qr-container" id="qr-container" style="display: none;">
+                            <h3 class="qr-title" id="qr-title-text">Quét mã để thanh toán</h3>
+                            <p class="qr-desc">Vui lòng quét mã QR dưới đây để thực hiện thanh toán demo đúng số tiền đơn hàng.</p>
+                            <div class="qr-box">
+                                <img id="qr-code-img" src="" alt="Mã QR thanh toán động">
+                            </div>
+                            <div class="qr-info-box">
+                                <p><strong>Chủ tài khoản:</strong> NGUYEN VAN A (Demo)</p>
+                                <p><strong>Số tiền:</strong> <span id="qr-total-amount" style="color: var(--primary-color); font-weight: 800;">0đ</span></p>
+                                <p><strong>Nội dung:</strong> <span id="qr-memo-text" style="font-weight: 700; color: #1a73e8;">VIBEKFC 123456</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT 2: TÓM TẮT ĐƠN HÀNG -->
+                <div class="checkout-col-right">
+                    <div class="checkout-card summary-card">
+                        <h2 class="card-title">Tóm tắt đơn hàng</h2>
+                        
+                        <!-- Danh sách sản phẩm mua -->
+                        <div class="summary-items" id="summary-items-list">
+                            <!-- JS render dữ liệu giỏ hàng ở đây -->
+                        </div>
+
+                        <!-- Ô nhập mã giảm giá -->
+                        <div class="coupon-section">
+                            <label for="coupon-code">Mã giảm giá (Coupon)</label>
+                            <div class="coupon-input-group">
+                                <input type="text" id="coupon-code" placeholder="Ví dụ: KFCFREE, GIAM50">
+                                <button type="button" class="btn btn-secondary" id="btn-apply-coupon">Áp dụng</button>
+                            </div>
+                            <div id="coupon-login-note" class="coupon-msg error" style="display: none; font-size: 0.8rem; margin-top: 8px; font-weight: 600;">
+                                🔒 Bạn cần đăng nhập để sử dụng mã giảm giá.
+                            </div>
+                            <div id="coupon-message" class="coupon-msg"></div>
+                        </div>
+
+                        <!-- Bảng tính toán tiền -->
+                        <div class="summary-bill">
+                            <div class="bill-row">
+                                <span class="bill-label">Tạm tính:</span>
+                                <span class="bill-val" id="bill-subtotal">0đ</span>
+                            </div>
+                            <div class="bill-row">
+                                <span class="bill-label">Phí vận chuyển:</span>
+                                <span class="bill-val" id="bill-shipping">15.000đ</span>
+                            </div>
+                            <div class="bill-row discount-row" id="bill-discount-row" style="display: none;">
+                                <span class="bill-label">Giảm giá:</span>
+                                <span class="bill-val discount-val" id="bill-discount">-0đ</span>
+                            </div>
+                            <div class="bill-total-row">
+                                <span class="total-label">Tổng cộng:</span>
+                                <span class="total-price-val" id="bill-total">0đ</span>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-submit-checkout">
+                            Xác nhận & Đặt hàng
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ==========================================
+       3. POPUP/MODAL THÀNH CÔNG
+       ========================================== -->
+    <div class="success-overlay" id="success-overlay">
+        <div class="success-card">
+            <div class="success-icon">🎉</div>
+            <h2 class="success-title">Đặt hàng thành công!</h2>
+            <p class="success-msg">Cảm ơn bạn đã lựa chọn VibeKFC. Đơn hàng của bạn đã được ghi nhận vào hệ thống SQLite thành công.</p>
+            
+            <div class="success-details">
+                <div class="details-row">
+                    <span class="detail-label">Mã đơn hàng:</span>
+                    <span class="detail-val" id="success-order-id">#00000</span>
+                </div>
+                <div class="details-row">
+                    <span class="detail-label">Người nhận:</span>
+                    <span class="detail-val" id="success-fullname">Nguyen Van A</span>
+                </div>
+                <div class="details-row">
+                    <span class="detail-label">Số điện thoại:</span>
+                    <span class="detail-val" id="success-phone">0987654321</span>
+                </div>
+                <div class="details-row">
+                    <span class="detail-label">Tổng tiền thanh toán:</span>
+                    <span class="detail-val" id="success-total" style="color: var(--primary-color); font-weight: 800;">0đ</span>
+                </div>
+                <div class="details-row">
+                    <span class="detail-label">Phương thức:</span>
+                    <span class="detail-val" id="success-method">COD</span>
+                </div>
+            </div>
+
+            <div class="success-actions">
+                <a href="index.html" class="btn btn-primary btn-block">Quay lại Trang chủ</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script điều khiển chính -->
+    <script src="js/checkout.js"></script>
+</body>
+</html>

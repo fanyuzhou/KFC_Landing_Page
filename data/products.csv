@@ -1,0 +1,6 @@
+id,name,category,description,price,image,badge,featured
+P001,Combo Gà Giòn Vui Vẻ,combo,2 miếng gà giòn + 1 khoai tây chiên + 1 nước ngọt,99000,https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80,Best Seller,true
+P002,Combo Burger Thần Tốc,combo,1 Burger gà + 1 khoai tây chiên + 1 nước ngọt,85000,https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80,Ưu Đãi,true
+P003,Gà Rán Truyền Thống (1 Miếng),ga-ran,Miếng gà giòn rụm với công thức 11 loại thảo mộc,45000,https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?auto=format&fit=crop&w=600&q=80,,true
+P004,Gà Giòn Cay (1 Miếng),ga-ran,Gà rán giòn tan kết hợp vị ớt cay nồng đậm đà,45000,https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80,,false
+P005,Burger Gà Zinger,burger,Burger phi lê gà giòn kèm rau xà lách và sốt mayonnaise,65000,https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80,,true
