@@ -141,21 +141,45 @@ function showToast(message, isError = false) {
 }
 
 // ==========================================
-// TAB 1: LOGIC SẢN PHẨM (CRUD CSV)
+// TAB 1: LOGIC SẢN PHẨM (CRUD SUPABASE & CSV)
 // ==========================================
 async function loadProducts() {
     const tableBody = document.getElementById('products-table-body');
     if (!tableBody) return;
 
     try {
-        const response = await fetch('/api/products');
-        if (!response.ok) throw new Error(`Lỗi HTTP: ${response.status}`);
-        
-        allProducts = await response.json();
-        renderProductsTable(allProducts);
+        let products = null;
+
+        // 1. Thử lấy từ Supabase Database
+        if (window.SupabaseService && window.SupabaseService.isConfigured()) {
+            try {
+                const dbProducts = await window.SupabaseService.getProducts();
+                if (dbProducts && dbProducts.length > 0) {
+                    products = dbProducts;
+                    console.log('✅ Admin: Đã tải thực đơn từ Supabase Database');
+                }
+            } catch (supaErr) {
+                console.warn('Lỗi lấy thực đơn Supabase:', supaErr);
+            }
+        }
+
+        // 2. Fallback qua API /api/products nếu cần
+        if (!products) {
+            const response = await fetch('/api/products');
+            if (response.ok) {
+                products = await response.json();
+            }
+        }
+
+        if (products) {
+            allProducts = products;
+            renderProductsTable(allProducts);
+        } else {
+            tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--danger-color); padding: 40px 0;">❌ Không thể kết nối cơ sở dữ liệu. Nhấn "⚡ Nạp dữ liệu Supabase" phía trên để khởi tạo.</td></tr>`;
+        }
     } catch (error) {
         console.error('Không thể lấy danh sách sản phẩm:', error);
-        tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--danger-color); padding: 40px 0;">❌ Lỗi kết nối máy chủ API.</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--danger-color); padding: 40px 0;">❌ Lỗi kết nối máy chủ API / Supabase.</td></tr>`;
     }
 }
 
@@ -164,7 +188,7 @@ function renderProductsTable(products) {
     if (!tableBody) return;
 
     if (products.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 40px 0;">Hiện chưa có sản phẩm nào.</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 40px 0;">Hiện chưa có sản phẩm nào. Hãy thêm món mới hoặc nhấn "⚡ Nạp dữ liệu Supabase".</td></tr>`;
         return;
     }
 
@@ -205,23 +229,47 @@ function renderProductsTable(products) {
 }
 
 // ==========================================
-// TAB 2: LOGIC ĐƠN HÀNG (SQLITE VIEW & UPDATE STATUS)
+// TAB 2: LOGIC ĐƠN HÀNG (SUPABASE & SQLITE VIEW & UPDATE STATUS)
 // ==========================================
 async function loadOrders() {
     const tableBody = document.getElementById('orders-table-body');
     if (!tableBody) return;
 
     try {
-        const response = await fetch('/api/orders', {
-            headers: { 'X-User-Email': user.email }
-        });
-        if (!response.ok) throw new Error(`Lỗi HTTP: ${response.status}`);
-        
-        allOrders = await response.json();
-        renderOrdersTable(allOrders);
+        let orders = null;
+
+        // 1. Thử lấy đơn hàng từ Supabase Database
+        if (window.SupabaseService && window.SupabaseService.isConfigured()) {
+            try {
+                const dbOrders = await window.SupabaseService.getOrders();
+                if (dbOrders) {
+                    orders = dbOrders;
+                    console.log('✅ Admin: Đã tải', dbOrders.length, 'đơn hàng từ Supabase Database');
+                }
+            } catch (supaErr) {
+                console.warn('Lỗi lấy đơn hàng Supabase:', supaErr);
+            }
+        }
+
+        // 2. Fallback qua API /api/orders
+        if (!orders) {
+            const response = await fetch('/api/orders', {
+                headers: { 'X-User-Email': user.email }
+            });
+            if (response.ok) {
+                orders = await response.json();
+            }
+        }
+
+        if (orders) {
+            allOrders = orders;
+            renderOrdersTable(allOrders);
+        } else {
+            tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--danger-color); padding: 40px 0;">❌ Không có quyền xem đơn hàng hoặc lỗi kết nối.</td></tr>`;
+        }
     } catch (error) {
         console.error('Không thể lấy danh sách đơn hàng:', error);
-        tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--danger-color); padding: 40px 0;">❌ Không có quyền xem đơn hàng hoặc lỗi kết nối.</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--danger-color); padding: 40px 0;">❌ Lỗi kết nối danh sách đơn hàng.</td></tr>`;
     }
 }
 
@@ -302,17 +350,35 @@ function renderOrdersTable(orders) {
 
 async function handleUpdateOrderStatus(orderId, status, selectElement) {
     try {
-        const response = await fetch('/api/orders/status', {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-User-Email': user.email
-            },
-            body: JSON.stringify({ order_id: parseInt(orderId, 10), status })
-        });
+        let updated = false;
 
-        const result = await response.json();
-        if (response.ok && result.status === 'success') {
+        // 1. Thử cập nhật trạng thái trên Supabase Database
+        if (window.SupabaseService && window.SupabaseService.isConfigured()) {
+            try {
+                await window.SupabaseService.updateOrderStatus(orderId, status);
+                updated = true;
+                console.log(`✅ Supabase: Đã cập nhật đơn hàng #${orderId} sang "${status}"`);
+            } catch (supaErr) {
+                console.warn('Lỗi cập nhật đơn trên Supabase:', supaErr);
+            }
+        }
+
+        // 2. Đồng bộ qua API /api/orders/status nếu có
+        try {
+            const response = await fetch('/api/orders/status', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-User-Email': user.email
+                },
+                body: JSON.stringify({ order_id: parseInt(orderId, 10), status })
+            });
+            if (response.ok) updated = true;
+        } catch (apiErr) {
+            // bỏ qua lỗi nếu chạy static
+        }
+
+        if (updated) {
             showToast(`🎉 Cập nhật đơn hàng #${orderId} sang trạng thái "${status}" thành công!`);
             
             // Cập nhật lại màu sắc Class của select box tại chỗ
@@ -323,7 +389,7 @@ async function handleUpdateOrderStatus(orderId, status, selectElement) {
             else if (status === 'Đã bị hủy (tai nạn, hư hỏng)') statusClass = 'cancelled';
             selectElement.classList.add(statusClass);
         } else {
-            throw new Error(result.message || 'Lỗi không xác định.');
+            throw new Error('Không thể cập nhật trạng thái đơn hàng.');
         }
     } catch (e) {
         console.error(e);
@@ -341,13 +407,33 @@ async function loadCoupons() {
     if (!tableBody) return;
 
     try {
-        const response = await fetch('/api/coupons', {
-            headers: { 'X-User-Email': user.email }
-        });
-        if (!response.ok) throw new Error(`Lỗi HTTP: ${response.status}`);
-        
-        allCoupons = await response.json();
-        renderCouponsTable(allCoupons);
+        let coupons = null;
+
+        // 1. Thử lấy từ Supabase
+        if (window.SupabaseService && window.SupabaseService.isConfigured()) {
+            try {
+                coupons = await window.SupabaseService.getCoupons();
+            } catch (supaErr) {
+                console.warn('Lỗi lấy coupons Supabase:', supaErr);
+            }
+        }
+
+        // 2. Fallback qua API /api/coupons
+        if (!coupons) {
+            const response = await fetch('/api/coupons', {
+                headers: { 'X-User-Email': user.email }
+            });
+            if (response.ok) {
+                coupons = await response.json();
+            }
+        }
+
+        if (coupons) {
+            allCoupons = coupons;
+            renderCouponsTable(allCoupons);
+        } else {
+            tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger-color); padding: 40px 0;">❌ Không có quyền xem mã giảm giá hoặc lỗi CSDL.</td></tr>`;
+        }
     } catch (error) {
         console.error('Không thể lấy danh sách coupons:', error);
         tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger-color); padding: 40px 0;">❌ Không có quyền xem mã giảm giá.</td></tr>`;
@@ -371,10 +457,12 @@ function renderCouponsTable(coupons) {
             ? '<span class="badge-tag badge-tag-category">Hoạt động</span>' 
             : '<span class="badge-tag badge-tag-custom">Tạm khóa</span>';
 
+        const typeLabel = coup.type === 'percent' ? `Phần trăm (${coup.value}%)` : `Cố định (${formatPrice(coup.value)})`;
+
         tr.innerHTML = `
             <td><strong>${coup.code}</strong></td>
-            <td>Cố định (VND)</td>
-            <td><span class="cell-price">${formatPrice(coup.value)}</span></td>
+            <td>${typeLabel}</td>
+            <td><span class="cell-price">${coup.type === 'percent' ? coup.value + '%' : formatPrice(coup.value)}</span></td>
             <td>${coup.description || '-'}</td>
             <td>${activeHTML}</td>
             <td>
@@ -397,13 +485,33 @@ async function loadUsers() {
     if (!tableBody) return;
 
     try {
-        const response = await fetch('/api/users', {
-            headers: { 'X-User-Email': user.email }
-        });
-        if (!response.ok) throw new Error(`Lỗi: ${response.status}`);
-        
-        allUsers = await response.json();
-        renderUsersTable(allUsers);
+        let users = null;
+
+        // 1. Thử lấy từ Supabase
+        if (window.SupabaseService && window.SupabaseService.isConfigured()) {
+            try {
+                users = await window.SupabaseService.getUsers();
+            } catch (supaErr) {
+                console.warn('Lỗi lấy users Supabase:', supaErr);
+            }
+        }
+
+        // 2. Fallback qua API /api/users
+        if (!users) {
+            const response = await fetch('/api/users', {
+                headers: { 'X-User-Email': user.email }
+            });
+            if (response.ok) {
+                users = await response.json();
+            }
+        }
+
+        if (users) {
+            allUsers = users;
+            renderUsersTable(allUsers);
+        } else {
+            tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--danger-color); padding: 40px 0;">❌ Không có quyền xem phân quyền hoặc lỗi CSDL.</td></tr>`;
+        }
     } catch (error) {
         console.error('Lỗi lấy danh sách thành viên:', error);
         tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--danger-color); padding: 40px 0;">❌ Không có quyền xem phân quyền.</td></tr>`;
@@ -422,14 +530,14 @@ function renderUsersTable(users) {
         const isDisabled = u.email === 'admin@demo.com' ? 'disabled' : '';
 
         const selectHTML = `
-            <select class="status-select role-select" data-email="${u.email}" ${isDisabled} style="font-weight: 700;">
-                <option value="user" ${u.role === 'user' ? 'selected' : ''}>User (Khách hàng)</option>
+            <select class="status-select role-select" data-id="${u.id}" data-email="${u.email}" ${isDisabled} style="font-weight: 700;">
+                <option value="customer" ${u.role === 'customer' || u.role === 'user' ? 'selected' : ''}>Customer (Khách hàng)</option>
                 <option value="staff" ${u.role === 'staff' ? 'selected' : ''}>Staff (Nhân viên)</option>
                 <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin (Quản trị)</option>
             </select>
         `;
 
-        const userCreated = new Date(u.created_at + 'Z').toLocaleString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh'});
+        const userCreated = new Date(u.created_at + (u.created_at && !u.created_at.includes('Z') ? 'Z' : '')).toLocaleString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh'});
 
         tr.innerHTML = `
             <td>${u.id}</td>
@@ -444,29 +552,48 @@ function renderUsersTable(users) {
     const roleSelects = tableBody.querySelectorAll('.role-select');
     roleSelects.forEach(select => {
         select.addEventListener('change', async () => {
+            const targetId = select.getAttribute('data-id');
             const targetEmail = select.getAttribute('data-email');
             const newRole = select.value;
-            await handleUpdateUserRole(targetEmail, newRole);
+            await handleUpdateUserRole(targetId, targetEmail, newRole);
         });
     });
 }
 
-async function handleUpdateUserRole(targetEmail, newRole) {
+async function handleUpdateUserRole(targetId, targetEmail, newRole) {
     try {
-        const response = await fetch('/api/users/role', {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-User-Email': user.email
-            },
-            body: JSON.stringify({ target_email: targetEmail, new_role: newRole })
-        });
+        let updated = false;
 
-        const result = await response.json();
-        if (response.ok && result.status === 'success') {
+        // 1. Thử cập nhật trên Supabase
+        if (window.SupabaseService && window.SupabaseService.isConfigured() && targetId) {
+            try {
+                await window.SupabaseService.updateUserRole(targetId, newRole);
+                updated = true;
+                console.log(`✅ Supabase: Đã cập nhật quyền user ${targetEmail} thành "${newRole}"`);
+            } catch (supaErr) {
+                console.warn('Lỗi đổi quyền trên Supabase:', supaErr);
+            }
+        }
+
+        // 2. Đồng bộ qua API nội bộ nếu có
+        try {
+            const response = await fetch('/api/users/role', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-User-Email': user.email
+                },
+                body: JSON.stringify({ target_email: targetEmail, new_role: newRole })
+            });
+            if (response.ok) updated = true;
+        } catch (apiErr) {
+            // bỏ qua
+        }
+
+        if (updated) {
             showToast(`🎉 Đã phân quyền người dùng "${targetEmail}" thành vai trò "${newRole}" thành công!`);
         } else {
-            throw new Error(result.message || 'Lỗi không xác định.');
+            throw new Error('Lỗi cập nhật quyền.');
         }
     } catch (e) {
         showToast(`❌ Lỗi phân quyền: ${e.message}`, true);
@@ -484,6 +611,34 @@ function setupAdminEvents() {
     const btnPreviewImg = document.getElementById('btn-preview-img');
     const productForm = document.getElementById('product-form');
     const inputImage = document.getElementById('prod-image');
+    const btnSeedSupa = document.getElementById('btn-seed-supabase');
+
+    // Nút nạp dữ liệu mẫu lên Supabase
+    if (btnSeedSupa) {
+        btnSeedSupa.addEventListener('click', async () => {
+            if (!confirm('Bạn có muốn nạp dữ liệu mẫu (Thực đơn, Coupon, Users) lên Supabase không?')) return;
+            btnSeedSupa.disabled = true;
+            btnSeedSupa.textContent = '⏳ Đang nạp...';
+            try {
+                if (window.SupabaseService && window.SupabaseService.isConfigured()) {
+                    const res = await window.SupabaseService.seedInitialData();
+                    if (res.success) {
+                        showToast(`🎉 ${res.message}`);
+                        loadProducts();
+                    } else {
+                        showToast(`❌ ${res.message}`, true);
+                    }
+                } else {
+                    showToast('❌ Supabase Client chưa sẵn sàng.', true);
+                }
+            } catch (err) {
+                showToast(`❌ Lỗi: ${err.message}`, true);
+            } finally {
+                btnSeedSupa.disabled = false;
+                btnSeedSupa.textContent = '⚡ Nạp dữ liệu Supabase';
+            }
+        });
+    }
 
     // Sự kiện Sản phẩm Modals
     if (btnAddProd) btnAddProd.addEventListener('click', () => openProductModal('add'));
@@ -595,43 +750,71 @@ async function handleProductFormSubmit(e) {
     const submitBtn = document.getElementById('btn-submit-form');
     const originalText = submitBtn.textContent;
 
-    const id = document.getElementById('prod-id').value;
+    let id = document.getElementById('prod-id').value.trim();
+    if (!id) {
+        // Tự sinh ID sản phẩm nếu thêm mới (ví dụ P006, P007...)
+        const maxNum = allProducts.reduce((max, p) => {
+            const num = parseInt(p.id.replace(/\D/g, ''), 10);
+            return !isNaN(num) && num > max ? num : max;
+        }, 0);
+        id = 'P' + String(maxNum + 1).padStart(3, '0');
+    }
+
     const payload = {
+        id: id,
         name: document.getElementById('prod-name').value.trim(),
         category: document.getElementById('prod-category').value,
         price: parseInt(document.getElementById('prod-price').value, 10) || 0,
         image: document.getElementById('prod-image').value.trim(),
-        badge: document.getElementById('prod-badge').value.trim(),
+        badge: document.getElementById('prod-badge').value.trim() || null,
         featured: document.getElementById('prod-featured').checked,
         description: document.getElementById('prod-desc').value.trim()
     };
 
-    let method = 'POST';
-    if (id) {
-        payload.id = id;
-        method = 'PUT';
-    }
+    const isEdit = document.getElementById('prod-id').value.trim() !== '';
 
     try {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Đang lưu dữ liệu...';
 
-        const response = await fetch('/api/products', {
-            method: method,
-            headers: {
-                'Content-Type': 'application/json',
-                'X-User-Email': user.email
-            },
-            body: JSON.stringify(payload)
-        });
+        let saved = false;
 
-        const result = await response.json();
-        if (response.ok && result.status === 'success') {
-            showToast(id ? `🎉 Đã sửa thành công: ${payload.name}` : `🎉 Đã thêm mới thành công: ${payload.name}`);
+        // 1. Lưu vào Supabase Database
+        if (window.SupabaseService && window.SupabaseService.isConfigured()) {
+            try {
+                if (isEdit) {
+                    await window.SupabaseService.updateProduct(id, payload);
+                } else {
+                    await window.SupabaseService.createProduct(payload);
+                }
+                saved = true;
+                console.log('✅ Supabase: Đã lưu món ăn thành công');
+            } catch (supaErr) {
+                console.warn('Lỗi lưu món ăn lên Supabase:', supaErr);
+            }
+        }
+
+        // 2. Đồng bộ file CSV qua API backend nếu server đang chạy
+        try {
+            const response = await fetch('/api/products', {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-User-Email': user.email
+                },
+                body: JSON.stringify(payload)
+            });
+            if (response.ok) saved = true;
+        } catch (apiErr) {
+            // bỏ qua nếu chạy static
+        }
+
+        if (saved) {
+            showToast(isEdit ? `🎉 Đã sửa thành công: ${payload.name}` : `🎉 Đã thêm mới thành công: ${payload.name}`);
             closeProductModal();
             loadProducts();
         } else {
-            throw new Error(result.message || 'Lỗi lưu sản phẩm.');
+            throw new Error('Không thể lưu sản phẩm vào cơ sở dữ liệu.');
         }
     } catch (err) {
         showToast(`❌ Lỗi: ${err.message}`, true);
@@ -643,20 +826,39 @@ async function handleProductFormSubmit(e) {
 
 // Xử lý Xóa sản phẩm
 async function handleDeleteProduct(id, name) {
-    const isConfirm = confirm(`⚠️ Bạn có chắc chắn muốn xóa món [${name}]?\nHành động này ghi đè data/products.csv!`);
+    const isConfirm = confirm(`⚠️ Bạn có chắc chắn muốn xóa món [${name}] (${id})?`);
     if (!isConfirm) return;
 
     try {
-        const response = await fetch(`/api/products?id=${id}`, {
-            method: 'DELETE',
-            headers: { 'X-User-Email': user.email }
-        });
-        const result = await response.json();
-        if (response.ok && result.status === 'success') {
+        let deleted = false;
+
+        // 1. Xóa khỏi Supabase Database
+        if (window.SupabaseService && window.SupabaseService.isConfigured()) {
+            try {
+                await window.SupabaseService.deleteProduct(id);
+                deleted = true;
+                console.log(`✅ Supabase: Đã xóa món ${id}`);
+            } catch (supaErr) {
+                console.warn('Lỗi xóa trên Supabase:', supaErr);
+            }
+        }
+
+        // 2. Đồng bộ xóa CSV qua API nếu có
+        try {
+            const response = await fetch(`/api/products?id=${id}`, {
+                method: 'DELETE',
+                headers: { 'X-User-Email': user.email }
+            });
+            if (response.ok) deleted = true;
+        } catch (apiErr) {
+            // bỏ qua
+        }
+
+        if (deleted) {
             showToast(`🗑️ Đã xóa sản phẩm: ${name}`);
             loadProducts();
         } else {
-            throw new Error(result.message);
+            throw new Error('Không thể xóa sản phẩm.');
         }
     } catch (e) {
         showToast(`❌ Lỗi: ${e.message}`, true);
@@ -710,34 +912,52 @@ async function handleCouponFormSubmit(e) {
 
     const payload = {
         code,
-        type: 'fixed',
+        type: value <= 100 ? 'percent' : 'fixed',
         value,
         description,
         active
     };
 
-    const method = inputCode.disabled ? 'PUT' : 'POST';
+    const isEdit = inputCode.disabled;
 
     try {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Đang lưu...';
 
-        const response = await fetch('/api/coupons', {
-            method: method,
-            headers: {
-                'Content-Type': 'application/json',
-                'X-User-Email': user.email
-            },
-            body: JSON.stringify(payload)
-        });
+        let saved = false;
 
-        const result = await response.json();
-        if (response.ok && result.status === 'success') {
+        // 1. Lưu lên Supabase Database
+        if (window.SupabaseService && window.SupabaseService.isConfigured()) {
+            try {
+                await window.SupabaseService.createCoupon(payload);
+                saved = true;
+                console.log('✅ Supabase: Đã lưu coupon thành công');
+            } catch (supaErr) {
+                console.warn('Lỗi lưu coupon Supabase:', supaErr);
+            }
+        }
+
+        // 2. Đồng bộ API nội bộ nếu có
+        try {
+            const response = await fetch('/api/coupons', {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-User-Email': user.email
+                },
+                body: JSON.stringify(payload)
+            });
+            if (response.ok) saved = true;
+        } catch (apiErr) {
+            // bỏ qua
+        }
+
+        if (saved) {
             showToast(`🎉 Đã lưu mã giảm giá "${code}" thành công!`);
             closeCouponModal();
             loadCoupons();
         } else {
-            throw new Error(result.message || 'Lỗi lưu coupon.');
+            throw new Error('Lỗi lưu coupon.');
         }
     } catch (err) {
         showToast(`❌ Lỗi: ${err.message}`, true);
@@ -753,16 +973,34 @@ async function handleDeleteCoupon(code) {
     if (!isConfirm) return;
 
     try {
-        const response = await fetch(`/api/coupons?code=${code}`, {
-            method: 'DELETE',
-            headers: { 'X-User-Email': user.email }
-        });
-        const result = await response.json();
-        if (response.ok && result.status === 'success') {
+        let deleted = false;
+
+        // 1. Xóa trên Supabase
+        if (window.SupabaseService && window.SupabaseService.isConfigured()) {
+            try {
+                await window.SupabaseService.deleteCoupon(code);
+                deleted = true;
+            } catch (supaErr) {
+                console.warn('Lỗi xóa coupon trên Supabase:', supaErr);
+            }
+        }
+
+        // 2. Đồng bộ xóa qua API
+        try {
+            const response = await fetch(`/api/coupons?code=${code}`, {
+                method: 'DELETE',
+                headers: { 'X-User-Email': user.email }
+            });
+            if (response.ok) deleted = true;
+        } catch (apiErr) {
+            // bỏ qua
+        }
+
+        if (deleted) {
             showToast(`🗑️ Đã xóa mã giảm giá: ${code}`);
             loadCoupons();
         } else {
-            throw new Error(result.message);
+            throw new Error('Không thể xóa coupon.');
         }
     } catch (e) {
         showToast(`❌ Lỗi: ${e.message}`, true);

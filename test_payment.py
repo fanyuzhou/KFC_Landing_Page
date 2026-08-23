@@ -21,6 +21,13 @@ class TestPaymentAndAuthAPI(unittest.TestCase):
         import server
         server.DB_FILE = TEST_DB
         
+        # Dọn dẹp DB test cũ nếu còn sót lại từ lần chạy trước
+        if os.path.exists(TEST_DB):
+            try:
+                os.remove(TEST_DB)
+            except Exception:
+                pass
+
         # Khởi tạo db test (tự sinh 11 tài khoản mẫu & 3 coupon)
         init_db()
         

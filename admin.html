@@ -23,6 +23,9 @@
             
             <div class="header-user-info">
                 <span class="user-email-display" id="admin-user-email">admin@demo.com (Admin)</span>
+                <button class="btn btn-warning btn-sm" id="btn-seed-supabase" style="padding: 5px 12px; font-size: 0.75rem; background-color: #f59e0b; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 700;">
+                    ⚡ Nạp dữ liệu Supabase
+                </button>
                 <button class="btn btn-secondary btn-sm" id="btn-admin-logout" style="padding: 5px 12px; font-size: 0.75rem;">
                     Đăng xuất
                 </button>
@@ -320,6 +323,10 @@
             </form>
         </div>
     </div>
+
+    <!-- Supabase JS Client & Config -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
 
     <!-- Script quản trị chính -->
     <script src="js/admin.js"></script>

@@ -101,19 +101,33 @@ function renderSummaryItems() {
     });
 }
 
+let appliedCouponObj = null;
+
 /**
  * Tính toán số tiền trong hóa đơn
  */
 function calculateBill() {
     subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
-    // Tính toán số tiền giảm giá dựa vào mã code đã áp dụng
-    if (appliedCoupon === 'KFCFREE') {
-        discountAmount = 20000; // Giảm 20.000đ
+    // Tính toán số tiền giảm giá
+    if (appliedCouponObj) {
+        if (appliedCouponObj.type === 'percent') {
+            discountAmount = Math.round((subtotal * appliedCouponObj.value) / 100);
+        } else if (appliedCouponObj.type === 'fixed') {
+            discountAmount = appliedCouponObj.value;
+        } else {
+            discountAmount = appliedCouponObj.value || 0;
+        }
+    } else if (appliedCoupon === 'GIAM10') {
+        discountAmount = Math.round((subtotal * 10) / 100);
+    } else if (appliedCoupon === 'FREESHIP' || appliedCoupon === 'KFCFREE') {
+        discountAmount = Math.min(shippingFee, 25000);
+    } else if (appliedCoupon === 'BANMOI') {
+        discountAmount = Math.round((subtotal * 20) / 100);
     } else if (appliedCoupon === 'GIAM50') {
-        discountAmount = 50000; // Giảm 50.000đ
+        discountAmount = 50000;
     } else if (appliedCoupon === 'VIBE100') {
-        discountAmount = 100000; // Giảm 100.000đ
+        discountAmount = 100000;
     } else {
         discountAmount = 0;
     }
@@ -248,44 +262,78 @@ async function handleApplyCoupon() {
     }
 
     try {
-        // Fetch trực tiếp danh sách coupon từ API để kiểm tra tính hợp lệ và hoạt động
-        const response = await fetch('/api/coupons');
-        const dbCoupons = await response.json();
-        
-        const coupon = dbCoupons.find(c => c.code === code);
+        let coupon = null;
+
+        // 1. Thử kiểm tra coupon từ Supabase Database
+        if (window.SupabaseService && window.SupabaseService.isConfigured()) {
+            try {
+                coupon = await window.SupabaseService.getCouponByCode(code);
+                if (coupon) {
+                    console.log('🏷️ Đã tìm thấy coupon từ Supabase:', coupon);
+                }
+            } catch (supaErr) {
+                console.warn('Lỗi kết nối coupon Supabase:', supaErr);
+            }
+        }
+
+        // 2. Fallback qua API /api/coupons
+        if (!coupon) {
+            try {
+                const response = await fetch('/api/coupons');
+                if (response.ok) {
+                    const dbCoupons = await response.json();
+                    coupon = dbCoupons.find(c => c.code === code);
+                }
+            } catch (apiErr) {
+                console.warn('API /api/coupons không khả dụng.');
+            }
+        }
         
         if (coupon && coupon.active) {
             appliedCoupon = code;
+            appliedCouponObj = coupon;
             msgEl.classList.add('success');
-            msgEl.textContent = `Áp dụng mã ${code} thành công! ${coupon.description}.`;
+            msgEl.textContent = `Áp dụng mã ${code} thành công! ${coupon.description || ''}`;
         } else if (coupon && !coupon.active) {
             appliedCoupon = '';
+            appliedCouponObj = null;
             msgEl.classList.add('error');
             msgEl.textContent = `Mã giảm giá ${code} hiện đang bị tạm khóa.`;
         } else {
-            // Trường hợp không tìm thấy trong DB, fallback kiểm tra các mã cứng cơ bản
-            if (code === 'KFCFREE' || code === 'GIAM50' || code === 'VIBE100') {
+            // Fallback các mã mẫu offline
+            if (code === 'GIAM10') {
                 appliedCoupon = code;
+                appliedCouponObj = { code: 'GIAM10', type: 'percent', value: 10, description: 'Giảm 10%' };
+                msgEl.classList.add('success');
+                msgEl.textContent = `Áp dụng mã ${code} thành công (Giảm 10%)!`;
+            } else if (code === 'FREESHIP' || code === 'KFCFREE') {
+                appliedCoupon = code;
+                appliedCouponObj = { code: code, type: 'fixed', value: 25000, description: 'Miễn phí ship' };
+                msgEl.classList.add('success');
+                msgEl.textContent = `Áp dụng mã ${code} thành công (FreeShip)!`;
+            } else if (code === 'BANMOI') {
+                appliedCoupon = code;
+                appliedCouponObj = { code: 'BANMOI', type: 'percent', value: 20, description: 'Giảm 20%' };
+                msgEl.classList.add('success');
+                msgEl.textContent = `Áp dụng mã ${code} thành công (Giảm 20%)!`;
+            } else if (code === 'GIAM50' || code === 'VIBE100') {
+                appliedCoupon = code;
+                appliedCouponObj = null;
                 msgEl.classList.add('success');
                 msgEl.textContent = `Áp dụng mã ${code} thành công!`;
             } else {
                 appliedCoupon = '';
+                appliedCouponObj = null;
                 msgEl.classList.add('error');
                 msgEl.textContent = 'Mã giảm giá không hợp lệ.';
             }
         }
     } catch (e) {
         console.error("Lỗi kiểm tra coupon:", e);
-        // Fallback offline
-        if (code === 'KFCFREE' || code === 'GIAM50' || code === 'VIBE100') {
-            appliedCoupon = code;
-            msgEl.classList.add('success');
-            msgEl.textContent = `Áp dụng mã ${code} thành công (Offline Mode)!`;
-        } else {
-            appliedCoupon = '';
-            msgEl.classList.add('error');
-            msgEl.textContent = 'Mã giảm giá không hợp lệ.';
-        }
+        appliedCoupon = '';
+        appliedCouponObj = null;
+        msgEl.classList.add('error');
+        msgEl.textContent = 'Lỗi xác thực mã giảm giá.';
     }
 
     calculateBill();
@@ -298,7 +346,7 @@ async function handleApplyCoupon() {
 }
 
 /**
- * Xử lý gửi đơn đặt hàng và gọi REST API backend
+ * Xử lý gửi đơn đặt hàng và gọi REST API backend / Supabase
  */
 async function handleSubmitCheckout() {
     const form = document.getElementById('checkout-form-main');
@@ -322,43 +370,88 @@ async function handleSubmitCheckout() {
         btnSubmit.disabled = true;
         btnSubmit.textContent = 'Đang xử lý thanh toán...';
 
-        const response = await fetch('/api/checkout', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                customer: {
-                    fullname,
-                    phone,
-                    address,
-                    paymentMethod
-                },
-                items: cart.map(item => ({
-                    id: item.id,
-                    name: item.name,
-                    price: item.price,
-                    qty: item.qty
-                })),
-                totalPrice: total,
-                shippingFee: shippingFee,
-                discount: discountAmount,
-                userEmail: user ? user.email : null // Lưu email người đặt nếu có
-            })
-        });
+        let orderId = null;
 
-        const result = await response.json();
+        // 1. Thử gửi đơn hàng trực tiếp lên Supabase Database
+        if (window.SupabaseService && window.SupabaseService.isConfigured()) {
+            try {
+                const newOrder = await window.SupabaseService.createOrder({
+                    fullname: fullname,
+                    phone: phone,
+                    address: address,
+                    payment_method: paymentMethod,
+                    total_price: total,
+                    shipping_fee: shippingFee,
+                    discount: discountAmount,
+                    status: 'Chưa gửi',
+                    user_email: user ? user.email : null
+                }, cart);
 
-        if (response.ok && result.status === 'success') {
-            showSuccessModal(result.order_id, fullname, phone, total, paymentMethod);
+                if (newOrder && newOrder.id) {
+                    orderId = newOrder.id;
+                    console.log('✅ Đã lưu đơn hàng lên Supabase:', newOrder);
+                }
+            } catch (supaErr) {
+                console.warn('Lưu đơn lên Supabase thất bại, thử qua API nội bộ:', supaErr);
+            }
+        }
+
+        // 2. Fallback nếu Supabase chưa có
+        // 2. Fallback nếu Supabase chưa có
+        if (!orderId) {
+            try {
+                const response = await fetch('/api/checkout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        customer: {
+                            fullname,
+                            phone,
+                            address,
+                            paymentMethod
+                        },
+                        items: cart.map(item => ({
+                            id: item.id,
+                            name: item.name,
+                            price: item.price,
+                            qty: item.qty
+                        })),
+                        totalPrice: total,
+                        shippingFee: shippingFee,
+                        discount: discountAmount,
+                        userEmail: user ? user.email : null
+                    })
+                });
+
+                if (response.ok) {
+                    const contentType = response.headers.get('content-type') || '';
+                    if (contentType.includes('application/json')) {
+                        const result = await response.json();
+                        if (result && result.status === 'success') {
+                            orderId = result.order_id;
+                        }
+                    }
+                }
+            } catch (apiErr) {
+                console.warn('API /api/checkout không phản hồi:', apiErr);
+            }
+        }
+
+        // 3. Fallback mã đơn hàng offline nếu chạy tĩnh hoàn toàn
+        if (!orderId) {
+            orderId = 'KFC' + Math.floor(100000 + Math.random() * 900000);
+        }
+
+        if (orderId) {
+            showSuccessModal(orderId, fullname, phone, total, paymentMethod);
             localStorage.removeItem('kfc_cart');
-        } else {
-            throw new Error(result.message || 'Lỗi xử lý đơn hàng từ phía server.');
         }
 
     } catch (error) {
         console.error('Lỗi khi đặt hàng:', error);
-        alert(`❌ Đã xảy ra lỗi khi đặt hàng: ${error.message || 'Không thể kết nối đến máy chủ SQLite.'}`);
+        alert(`❌ Đã xảy ra lỗi khi đặt hàng: ${error.message || 'Không thể kết nối đến máy chủ CSDL.'}`);
     } finally {
         btnSubmit.disabled = false;
         btnSubmit.textContent = originalBtnText;

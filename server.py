@@ -233,6 +233,14 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
             # Các file tĩnh (html, css, js, v.v.)
             super().do_GET()
 
+    def drain_request_body(self):
+        try:
+            length = int(self.headers.get('Content-Length', 0))
+            if length > 0:
+                self.rfile.read(length)
+        except Exception:
+            pass
+
     def do_POST(self):
         parsed_url = urlparse(self.path)
         
@@ -250,6 +258,7 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
             if role in ['admin', 'staff']:
                 self.handle_create_product_api()
             else:
+                self.drain_request_body()
                 self.send_error_response(403, "Khong co quyen them san pham.")
                 
         # 4. API Thêm coupon mới (Chỉ dành cho admin)
@@ -258,9 +267,11 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
             if role == 'admin':
                 self.handle_create_coupon_api()
             else:
+                self.drain_request_body()
                 self.send_error_response(403, "Khong co quyen quan ly ma giam gia.")
                 
         else:
+            self.drain_request_body()
             self.send_error_response(404, "Endpoint POST khong ton tai.")
 
     def do_PUT(self):
@@ -272,6 +283,7 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
             if role in ['admin', 'staff']:
                 self.handle_update_product_api()
             else:
+                self.drain_request_body()
                 self.send_error_response(403, "Khong co quyen chinh sua san pham.")
                 
         # 2. API Cập nhật trạng thái đơn hàng (Cần quyền admin hoặc staff)
@@ -280,6 +292,7 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
             if role in ['admin', 'staff']:
                 self.handle_update_order_status_api()
             else:
+                self.drain_request_body()
                 self.send_error_response(403, "Khong co quyen thay doi trang thai don hang.")
                 
         # 3. API Sửa mã giảm giá (Chỉ dành cho admin)
@@ -288,6 +301,7 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
             if role == 'admin':
                 self.handle_update_coupon_api()
             else:
+                self.drain_request_body()
                 self.send_error_response(403, "Khong co quyen quan ly ma giam gia.")
                 
         # 4. API Thay đổi vai trò người dùng (Chỉ dành cho admin)
@@ -296,9 +310,11 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
             if role == 'admin':
                 self.handle_update_user_role_api()
             else:
+                self.drain_request_body()
                 self.send_error_response(403, "Khong co quyen phan quyen thanh vien.")
                 
         else:
+            self.drain_request_body()
             self.send_error_response(404, "Endpoint PUT khong ton tai.")
 
     def do_DELETE(self):
@@ -791,15 +807,21 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Access-Control-Allow-Origin', '*')
+        data = json.dumps(response_data).encode('utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Connection', 'close')
         self.end_headers()
-        self.wfile.write(json.dumps(response_data).encode('utf-8'))
+        self.wfile.write(data)
 
     def send_error_response(self, status_code, message):
         self.send_response(status_code)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Access-Control-Allow-Origin', '*')
+        data = json.dumps({"status": "error", "message": message}).encode('utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Connection', 'close')
         self.end_headers()
-        self.wfile.write(json.dumps({"status": "error", "message": message}).encode('utf-8'))
+        self.wfile.write(data)
 
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate')
